@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+    <meta charset="UTF-8">
+    <title>CORTEX</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="chat-container">
+        <header class="chat-header">
+            <h2>🤖 CORTEX AI</h2>
+        </header>
+
+        <div id="chatbox" class="chatbox"></div>
+
+        <div class="input-area">
+            <input
+                type="text"
+                id="userInput"
+                placeholder="Type your question…"
+                onkeypress="if(event.key === 'Enter') sendMessage()"
+            >
+            <button class="send-btn" onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <script>
+        function sendMessage() {
+
+            var inputBox = document.getElementById("userInput");
+            var userText = document.getElementById("userInput").value.trim();
+            if (!userText) return;
+
+            const chatbox = document.getElementById("chatbox");
+
+            chatbox.innerHTML += `
+                <div class="message user-message">
+                    <div class="bubble">${userText}</div>
+                </div>
+            `;
+
+            chatbox.scrollTop = chatbox.scrollHeight;
+
+            inputBox.value = "";
+            inputBox.focus();
+
+            chatbox.innerHTML += `
+                <div class="message bot-message" id="typing">
+                    <div class="bubble bot-bubble typing">
+                        <span></span><span></span><span></span>
+                    </div>
+                </div>
+            `;
+            chatbox.scrollTop = chatbox.scrollHeight;
+            fetch("/get", {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: "msg=" + encodeURIComponent(userText)
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById("typing")?.remove();
+                chatbox.innerHTML += `
+                    <div class="message bot-message">
+                        <div class="bubble bot-bubble">${data.response}</div>
+                    </div>
+                `;
+                chatbox.scrollTop = chatbox.scrollHeight;
+                var inputBox = document.getElementById("userInput");
+                inputBox.value = "";
+                inputBox.focus();
+
+            });
+        }
+    </script>
+</body>
+</html>
+
